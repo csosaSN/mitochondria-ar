@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mitochondria AR</title>
-<meta name="theme-color" content="#16233a">
+<title>Meet your mitochondria | Source Naturals</title>
+<meta name="description" content="Point your phone at the cards and watch a mitochondrion react.">
+<meta name="theme-color" content="#2e4263">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,16 +13,46 @@
 <canvas id="camera"></canvas>
 <canvas id="demo"></canvas>
 
-<main id="intro">
-  <img src="cards/mito.jpg" alt="The blue mitochondrion card" width="600" height="800">
-  <h1>Step inside a mitochondrion</h1>
-  <p>Point your camera at the mitochondrion card, then slide a nutrient card next to it.</p>
-  <p id="error" role="alert" hidden></p>
-  <button id="start" class="primary">Start camera</button>
-  <button id="explore">Explore without cards</button>
-  <p class="links"><a href="cards/print-sheet.pdf">Print the cards</a></p>
-  <p class="credit">Image tracking by the <a href="https://8thwall.org">8th Wall</a> engine, © 2026 Niantic Spatial, Inc., used under the <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, which includes its disclaimer of warranties.</p>
-</main>
+<div id="intro">
+  <div class="strip" aria-hidden="true"><div><span>Interactive AR</span><span>No app to download</span><span>Works in Safari and Chrome</span><span>Interactive AR</span><span>No app to download</span><span>Works in Safari and Chrome</span></div></div>
+  <header class="top"><a class="wordmark" href="https://www.sourcenaturals.com/">Source Naturals<sup>®</sup></a><a class="shop" href="https://www.sourcenaturals.com/">Shop</a></header>
+  <main>
+    <section class="hero">
+      <img class="cell" src="cards/mitochondrion-3d.webp" alt="A 3D mitochondrion, cut open to show its folded inner membrane" width="900" height="900">
+      <div class="hero-copy">
+        <p class="eyebrow">Bring your cards to life.</p>
+        <h1>Meet your mitochondria.</h1>
+        <p id="error" role="alert" hidden></p>
+        <div class="actions"><button id="start" class="pill light arrow">Start camera</button><button id="explore" class="pill outline arrow">Explore without cards</button></div>
+      </div>
+    </section>
+    <section class="how">
+      <h2>Two cards.<br>One reaction.</h2>
+      <p class="lede">Every cell runs on energy made in its mitochondria. Slide a nutrient card next to the mitochondrion to see the part it plays.</p>
+      <ol class="steps">
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="5" width="22" height="38" rx="4"/><circle cx="24" cy="23" r="6"/><path d="M21 38h6"/></svg>Start your camera</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="6" width="26" height="36" rx="3"/><rect x="18" y="13" width="12" height="22" rx="6"/><path d="M18 21h7M30 27h-7"/></svg>Find the blue card</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="11" width="17" height="25" rx="3"/><rect x="27" y="11" width="17" height="25" rx="3"/><path d="M36 42H14m5-4-5 4 5 4"/></svg>Slide in a nutrient</li>
+      </ol>
+    </section>
+    <section class="cards">
+      <p class="label">The cards</p>
+      <ul tabindex="0" aria-label="The cards">
+        <li><span class="tag">Start here</span><img src="cards/mito.jpg" alt="Mitochondrion card" width="600" height="800" loading="lazy"><h3>Mitochondrion</h3><p>Turns food and oxygen into ATP, the energy your cells spend.</p></li>
+        <li><span class="tag">Electron carrier</span><img src="cards/nad.jpg" alt="NAD+ card" width="600" height="800" loading="lazy"><h3>NAD+</h3><p>Carries electrons to the inner membrane.</p></li>
+        <li><span class="tag">Membrane shuttle</span><img src="cards/coq10.jpg" alt="CoQ10 card" width="600" height="800" loading="lazy"><h3>CoQ10</h3><p>Passes electrons along inside the membrane.</p></li>
+        <li><span class="tag">Fuel carrier</span><img src="cards/carnitine.jpg" alt="L-Carnitine card" width="600" height="800" loading="lazy"><h3>L-Carnitine</h3><p>Helps carry fatty acids in as fuel.</p></li>
+      </ul>
+      <p class="get"><a class="pill navy arrow" href="cards/print-sheet.pdf">Print the cards</a></p>
+    </section>
+  </main>
+  <div class="foot">
+    <p class="foot-line">Good health starts small.</p>
+    <a class="pill light arrow" href="https://www.sourcenaturals.com/">Visit Source Naturals</a>
+    <p class="fda">These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</p>
+    <p class="credit">Image tracking by the <a href="https://8thwall.org">8th Wall</a> engine, © 2026 Niantic Spatial, Inc., used under the <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, which includes its disclaimer of warranties.</p>
+  </div>
+</div>
 
 <button id="exit" aria-label="Exit">×</button>
 <button id="setup-open" aria-label="Setup"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
@@ -45,7 +76,7 @@
   <h2 id="title" aria-live="polite"></h2>
   <div id="ticker"><ul id="lines"></ul></div>
 </section>
-<footer>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</footer>
+<footer id="ar-note">These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</footer>
 <script src="vendor/aruco-cv.js"></script>
 <script src="vendor/aruco.js"></script>
 <script src="vendor/aruco-dictionary.js"></script>

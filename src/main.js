@@ -45,7 +45,7 @@ function tick(dt) {
 }
 
 function enter(next) {
-  mode = next; document.body.dataset.mode = next;
+  mode = next; scrollTo(0, 0); document.body.dataset.mode = next;
   $('chips').replaceChildren(...IDS.map((id) => {
     const b = document.createElement(next === 'demo' ? 'button' : 'span');
     b.id = 'chip-' + id; b.className = 'chip'; b.textContent = VITAMINS[id].name;
@@ -58,7 +58,7 @@ function enter(next) {
 function fail(message) {
   $('camera').style.display = '';
   document.body.dataset.mode = 'start';
-  $('error').textContent = message; $('error').hidden = false;
+  $('error').textContent = message; $('error').hidden = false; $('error').scrollIntoView({ block: 'center' });
   $('start').disabled = false; $('start').textContent = 'Start camera';
 }
 

@@ -40,7 +40,11 @@ Settings are saved in that browser on that device. If the PIN is lost, clear the
 - The 3D models are placeholders. The electrons, droplets and coins are illustrations, not measurements.
 - Test on real iPhones and Android phones under booth lighting. The engine loads from the internet, so the booth needs a connection.
 
+## Look and feel
+The page follows sourcenaturals.com. The header name is plain text, and Jost and Newsreader stand in for the site's licensed fonts. Swap in the official logo file and fonts if the brand team supplies them.
+
 ## Licenses
 - AR engine: [8th Wall engine binary](https://github.com/8thwall/engine/blob/main/LICENSE), © 2026 Niantic Spatial, Inc. It is free but not open source. The license bars paid products whose value comes mainly from the engine, requires the credit on the start screen, and can be ended by either side with five days' notice.
 - three.js: MIT, see `vendor/three-LICENSE.txt`.
 - js-aruco2 (code reader): MIT, see `vendor/aruco-LICENSE.txt`. Its marker dictionary is BSD licensed, see the top of `vendor/aruco-dictionary.js`.
+- Fonts: SIL Open Font License, see `fonts/LICENSES.txt`.
