@@ -24,7 +24,7 @@ test('nothing reacts without the mitochondrion', () => {
 });
 test('NAD+ and CoQ10 together make the combo', () => {
   const l = new CardLogic(); l.see('mito', at(0), 0); l.see('nad', at(-1), 0); l.see('coq10', at(1), 0);
-  assert.match(caption(l.update(0), 'coq10').title, /Combo/);
+  assert.match(caption(l.update(0), 'coq10').title, /relay/);
 });
 test('cards reported at different scales land in the same units', () => {
   const cam = at(0);

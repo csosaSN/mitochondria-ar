@@ -1,5 +1,6 @@
 import { Stage, THREE } from './stage.js';
 import { CardLogic, normalizePose, caption } from './logic.js';
+import { hookCamera, initBooth, shouldAutoStart } from './booth.js';
 import { ENGINE_URL, IDLE, VITAMINS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +8,21 @@ const IDS = Object.keys(VITAMINS);
 const CARDS = ['mito', ...IDS];
 const logic = new CardLogic();
 const poses = {};
-let stage, lastActive = null, before = {}, shown = '', mode = null;
+let hooked = false, stage, lastActive = null, before = {}, shown = '', mode = null;
+
+// Lines scroll up and loop. The list is repeated so the loop has no visible jump.
+function showCaption({ title, lines }) {
+  $('title').textContent = title;
+  const list = $('lines'), moving = lines.length > 1;
+  const copies = moving ? 2 : 1;
+  list.replaceChildren(...Array.from({ length: copies }, (_, n) => lines.map((line) => {
+    const li = document.createElement('li'); li.textContent = line;
+    if (n) li.setAttribute('aria-hidden', 'true');
+    return li;
+  })).flat());
+  list.style.animation = 'none'; void list.offsetHeight; // restart from the first line
+  list.style.animation = moving ? `scroll-up ${lines.length * 3.2}s linear 1.2s infinite` : 'none';
+}
 
 function tick(dt) {
   const state = logic.update(performance.now());
@@ -16,9 +31,9 @@ function tick(dt) {
   stage.update(dt, poses, state);
 
   let c = caption(state, lastActive);
-  if (mode === 'demo' && !IDS.some((id) => state.active[id])) c = { ...IDLE, text: IDLE.text + ' Tap a nutrient to bring its card closer.' };
+  if (mode === 'demo' && !IDS.some((id) => state.active[id])) c = { ...IDLE, lines: [...IDLE.lines, 'Tap a nutrient to bring it closer'] };
   if (c.title !== shown) {
-    shown = c.title; $('title').textContent = c.title; $('text').textContent = c.text;
+    shown = c.title; showCaption(c);
   }
   for (const id of IDS) {
     const b = $('chip-' + id);
@@ -65,6 +80,7 @@ async function startCamera() {
   if (!window.isSecureContext || !navigator.mediaDevices) {
     fail('The camera needs a secure (https) link. If you opened this inside another app, open it in Safari or Chrome.'); return;
   }
+  if (!hooked) { hookCamera(); hooked = true; }
   try { await loadEngine(); } catch { fail('The AR engine did not load. Check your connection and try again.'); return; }
 
   const targets = await Promise.all(CARDS.map(async (id) => (await fetch(`image-targets/${id}.json`)).json()));
@@ -162,3 +178,5 @@ const demo = {
 $('start').onclick = startCamera;
 $('explore').onclick = () => demo.start();
 $('exit').onclick = () => location.reload();
+initBooth();
+if (shouldAutoStart()) startCamera(); // a locked booth device goes straight back to the camera

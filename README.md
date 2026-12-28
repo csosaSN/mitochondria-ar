@@ -16,6 +16,14 @@ A browser AR prototype. Point a phone at the mitochondrion card, then slide a nu
 
 For the most reliable tracking, get close enough that each card fills about a third of the screen height.
 
+## Booth setup
+1. Tap **Start camera**, then the setup button at the top left.
+2. Set the zoom. If the device has more than one back camera, you can also choose the lens.
+3. Tap **Lock settings** and choose a PIN. This hides the exit button, and the page goes straight to the camera when it reloads.
+4. To unlock, hold the padlock for two seconds and enter the PIN.
+
+Settings are saved in that browser on that device. If the PIN is lost, clear the site's data in the browser settings. The lock only covers this page. On an iPad, also turn on Guided Access so visitors can't leave Safari.
+
 ## Change things
 - `src/config.js`: wording, colors, and how close cards must be
 - `src/stage.js`: the 3D models and animations

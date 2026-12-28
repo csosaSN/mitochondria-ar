@@ -47,12 +47,12 @@ export function caption(state, lastActive) {
   const on = Object.keys(state.active).filter((id) => state.active[id]);
   if (!state.mito) {
     return Object.values(state.present).some(Boolean)
-      ? { title: 'Now add the mitochondrion', text: 'Bring the blue mitochondrion card into view.' }
-      : { title: 'Find the mitochondrion card', text: 'Point your camera at the blue card and move in close.' };
+      ? { title: 'Now add the mitochondrion', lines: ['Bring the blue card into view'] }
+      : { title: 'Find the mitochondrion card', lines: ['Point the camera at the blue card', 'Move in close'] };
   }
   if (state.combo && lastActive !== 'carnitine') return COMBO;
   if (on.length) return VITAMINS[on.includes(lastActive) ? lastActive : on[0]];
   const waiting = Object.keys(state.present).find((id) => state.present[id]);
-  if (waiting) return { title: `Move ${VITAMINS[waiting].name} closer`, text: 'Slide the two cards together to see what happens.' };
-  return { ...IDLE, text: IDLE.text + ' Slide a nutrient card next to it.' };
+  if (waiting) return { title: `Move ${VITAMINS[waiting].name} closer`, lines: ['Slide the two cards together'] };
+  return { ...IDLE, lines: [...IDLE.lines, 'Slide a nutrient card next to it'] };
 }

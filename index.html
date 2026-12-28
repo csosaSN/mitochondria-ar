@@ -24,9 +24,26 @@
 </main>
 
 <button id="exit" aria-label="Exit">×</button>
+<button id="setup-open" aria-label="Setup"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+<section id="setup" role="dialog" aria-label="Booth setup" hidden>
+  <div class="main">
+    <h2>Booth setup</h2>
+    <div class="row"><label for="zoom">Zoom</label><output id="zoom-value" for="zoom">1.0×</output></div>
+    <div class="row"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><input id="zoom" type="range" min="1" max="3" step="0.05" value="1"><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div>
+    <div id="lens-row" hidden><label for="lens">Camera lens</label><select id="lens"></select></div>
+    <div class="row"><button id="setup-lock" type="button">Lock settings</button><button id="setup-done" type="button" class="primary">Done</button></div>
+  </div>
+  <form id="pin-form" class="pin" autocomplete="off">
+    <label id="pin-label" for="pin">Choose a 4-digit PIN</label>
+    <input id="pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p id="pin-error" role="alert"></p>
+    <div class="row"><button id="pin-cancel" type="button">Cancel</button><button type="submit" class="primary">OK</button></div>
+  </form>
+</section>
 <section id="panel">
   <div id="chips"></div>
-  <div aria-live="polite"><h2 id="title"></h2><p id="text"></p></div>
+  <h2 id="title" aria-live="polite"></h2>
+  <div id="ticker"><ul id="lines"></ul></div>
 </section>
 <footer>These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</footer>
 <script type="module" src="src/main.js"></script>

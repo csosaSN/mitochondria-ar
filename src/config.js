@@ -1,3 +1,4 @@
+// The panel shows each title with its short lines scrolling slowly underneath.
 // Everything you are likely to change lives here: wording, colors and distances.
 export const ENGINE_URL = 'https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js';
 
@@ -11,25 +12,25 @@ export const GRACE_MS = 900;   // a card can be covered this long before it coun
 export const VITAMINS = {
   nad: {
     name: 'NAD+', color: '#19c3d6', slot: [-0.52, 0.2, 0.34],
-    title: 'NAD+ delivers electrons',
-    text: 'It carries electrons from food to the inner membrane, where they are used in making ATP.',
+    title: 'NAD+ brings electrons',
+    lines: ['Carries electrons to the mitochondria', 'Drops them off at the inner membrane', 'There they are used in making ATP'],
   },
   coq10: {
     name: 'CoQ10', color: '#ff9a3c', slot: [0.52, 0.2, 0.34],
-    title: 'CoQ10 passes them along',
-    text: 'It shuttles electrons between protein complexes inside the inner membrane.',
+    title: 'CoQ10 passes electrons on',
+    lines: ['Works inside the inner membrane', 'Moves electrons from step to step', 'Part of how mitochondria make ATP'],
   },
   carnitine: {
     name: 'L-Carnitine', color: '#a6d84a', slot: [0, -0.68, 0.34],
-    title: 'L-Carnitine moves fuel in',
-    text: 'It helps carry long-chain fatty acids into the mitochondrion, where they are broken down for energy.',
+    title: 'L-Carnitine brings in fuel',
+    lines: ['Helps carry fatty acids inside', 'The mitochondria break them down', 'That releases energy to make ATP'],
   },
 };
 export const COMBO = {
-  title: 'Combo: the electron relay',
-  text: 'NAD+ drops electrons off and CoQ10 passes them on. They are two steps of the same chain.',
+  title: 'NAD+ and CoQ10 relay',
+  lines: ['NAD+ drops electrons off', 'CoQ10 passes them along', 'Two steps of the same chain'],
 };
 export const IDLE = {
-  title: 'This is a mitochondrion',
-  text: 'It turns food and oxygen into ATP, the molecule your cells spend as energy.',
+  title: 'Mitochondria',
+  lines: ['Turn food and oxygen into ATP', 'ATP is the energy your cells spend'],
 };
