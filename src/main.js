@@ -1,6 +1,7 @@
 import { Stage, THREE } from './stage.js';
 import { CardLogic, normalizePose, caption } from './logic.js';
 import { hookCamera, initBooth, shouldAutoStart } from './booth.js';
+import { CodeReader } from './codes.js';
 import { ENGINE_URL, IDLE, VITAMINS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -89,11 +90,31 @@ async function startCamera() {
   XR8.XrController.configure({ disableWorldTracking: true, imageTargetData: targets });
 
   let camera, last = performance.now();
+  const source = {}; // which side of each card is being tracked: 'art' (8th Wall) or 'code'
   const seen = ({ detail }) => {
+    source[detail.name] = 'art';
     const p = normalizePose(detail.position, detail.scale, camera.position);
     const { x, y, z, w } = detail.rotation;
     poses[detail.name] = { position: new THREE.Vector3(p.x, p.y, p.z), quaternion: new THREE.Quaternion(x, y, z, w) };
     logic.see(detail.name, p, performance.now());
+  };
+  let reader = null, video = null;
+  const readCodes = (now) => {
+    if (!video || !window.AR) return;
+    reader ||= new CodeReader();
+    const found = reader.read(video, canvas, camera.projectionMatrix.elements, now);
+    if (!found) return;
+    camera.updateMatrixWorld();
+    for (const id of CARDS) {
+      const f = found[id];
+      if (f) {
+        const m = new THREE.Matrix4().makeBasis(...[f.x, f.y, f.z].map((v) => new THREE.Vector3(...v))).setPosition(...f.position).premultiply(camera.matrixWorld);
+        const position = new THREE.Vector3(), quaternion = new THREE.Quaternion();
+        m.decompose(position, quaternion, new THREE.Vector3());
+        poses[id] = { position, quaternion }; source[id] = 'code';
+        logic.see(id, position, now);
+      } else if (source[id] === 'code') logic.lose(id, now);
+    }
   };
   const canvas = $('camera');
   const fit = () => { canvas.width = innerWidth * Math.min(devicePixelRatio, 2); canvas.height = innerHeight * Math.min(devicePixelRatio, 2); };
@@ -113,16 +134,17 @@ async function startCamera() {
       },
       onUpdate: () => {
         if (!stage) return;
-        const now = performance.now(); tick((now - last) / 1000); last = now;
+        const now = performance.now(); readCodes(now); tick((now - last) / 1000); last = now;
       },
-      onCameraStatusChange: ({ status }) => {
+      onCameraStatusChange: ({ status, video: v }) => {
+        if (v) video = v;
         if (status === 'failed') fail('Camera access was blocked. Allow the camera for this site in your browser settings, then reload.');
       },
       onException: (e) => { console.error(e); if (!stage) fail('AR could not start on this device. Try "Explore without cards" instead.'); },
       listeners: [
         { event: 'reality.imagefound', process: seen },
         { event: 'reality.imageupdated', process: seen },
-        { event: 'reality.imagelost', process: ({ detail }) => logic.lose(detail.name, performance.now()) },
+        { event: 'reality.imagelost', process: ({ detail }) => { if (source[detail.name] === 'art') logic.lose(detail.name, performance.now()); } },
       ],
     },
   ]);

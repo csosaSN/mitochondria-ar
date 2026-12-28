@@ -11,10 +11,14 @@ A browser AR prototype. Point a phone at the mitochondrion card, then slide a nu
 
 ## Try it
 1. Host the folder on an `https` address, such as GitHub Pages. Phones block the camera otherwise.
-2. Print `cards/print-sheet.pdf` at 100% on matte paper and cut out the cards.
+2. Print `cards/print-sheet.pdf` at 100% on matte paper, double-sided and flipped on the long edge, then cut out the cards.
 3. Open the page in Safari or Chrome and tap **Start camera**, or tap **Explore without cards**.
 
-For the most reliable tracking, get close enough that each card fills about a third of the screen height.
+## Two ways to trigger a card
+- **Artwork side up:** 8th Wall tracks the picture. Put the mitochondrion toward the top of the view and leave the middle open for nutrient cards. When the mitochondrion sits in the middle, the engine often misses cards added around it.
+- **Code side up:** the app reads the large black square itself, anywhere in the view and from farther away. You can mix sides.
+
+The small QR code on the back opens the AR page on a visitor's phone. It points to the GitHub Pages address, so reprint the cards if that address changes.
 
 ## Booth setup
 1. Tap **Start camera**, then the setup button at the top left.
@@ -28,6 +32,7 @@ Settings are saved in that browser on that device. If the PIN is lost, clear the
 - `src/config.js`: wording, colors, and how close cards must be
 - `src/stage.js`: the 3D models and animations
 - `src/logic.js`: which cards react and when (`npm test` checks it)
+- `src/codes.js`: the codes on the card backs
 - `image-targets/`: the grayscale images the engine looks for. If you change a card's art, replace its image here too (480 x 640).
 
 ## Before public use
@@ -38,3 +43,4 @@ Settings are saved in that browser on that device. If the PIN is lost, clear the
 ## Licenses
 - AR engine: [8th Wall engine binary](https://github.com/8thwall/engine/blob/main/LICENSE), © 2026 Niantic Spatial, Inc. It is free but not open source. The license bars paid products whose value comes mainly from the engine, requires the credit on the start screen, and can be ended by either side with five days' notice.
 - three.js: MIT, see `vendor/three-LICENSE.txt`.
+- js-aruco2 (code reader): MIT, see `vendor/aruco-LICENSE.txt`. Its marker dictionary is BSD licensed, see the top of `vendor/aruco-dictionary.js`.
