@@ -26,3 +26,8 @@ test('NAD+ and CoQ10 together make the combo', () => {
   const l = new CardLogic(); l.see('mito', at(0), 0); l.see('nad', at(-1), 0); l.see('coq10', at(1), 0);
   assert.match(caption(l.update(0), 'coq10').title, /relay/);
 });
+test('depth noise does not separate far-off cards that touch', () => {
+  const l = new CardLogic(); l.see('mito', { x: 0, y: 0, z: -13 }, 0); l.see('nad', { x: 0.95, y: 0, z: -13.7 }, 0);
+  assert.equal(l.update(0).active.nad, true);
+  l.see('nad', { x: 2, y: 0, z: -13 }, 1); assert.equal(l.update(1).active.nad, false);
+});

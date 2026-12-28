@@ -1,7 +1,12 @@
 // Decides which cards are present and which reactions run. No graphics code, so it can be tested alone.
 import { NEAR, FAR, GRACE_MS, VITAMINS, COMBO, IDLE } from './config.js';
 
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+// Depth is the least certain part of a camera reading, and gets worse with distance (z).
+// Ignore small depth differences so far-off cards that touch still count as touching.
+const dist = (a, b) => {
+  const depth = (Math.abs(a.z) + Math.abs(b.z)) / 2;
+  return Math.hypot(a.x - b.x, a.y - b.y, Math.max(0, Math.abs(a.z - b.z) - depth * 0.06));
+};
 
 export class CardLogic {
   constructor() { this.cards = {}; this.near = {}; }
