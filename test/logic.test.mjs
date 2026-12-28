@@ -1,7 +1,7 @@
 // Run with: node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CardLogic, normalizePose, caption } from '../src/logic.js';
+import { CardLogic, caption } from '../src/logic.js';
 const at = (x) => ({ x, y: 0, z: 0 });
 
 test('a vitamin reacts only when close, and does not flicker at the edge', () => {
@@ -25,8 +25,4 @@ test('nothing reacts without the mitochondrion', () => {
 test('NAD+ and CoQ10 together make the combo', () => {
   const l = new CardLogic(); l.see('mito', at(0), 0); l.see('nad', at(-1), 0); l.see('coq10', at(1), 0);
   assert.match(caption(l.update(0), 'coq10').title, /relay/);
-});
-test('cards reported at different scales land in the same units', () => {
-  const cam = at(0);
-  assert.deepEqual(normalizePose({ x: 2, y: 4, z: -8 }, 2, cam), normalizePose({ x: 1, y: 2, z: -4 }, 1, cam));
 });

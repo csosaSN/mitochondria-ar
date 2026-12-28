@@ -3,16 +3,6 @@ import { NEAR, FAR, GRACE_MS, VITAMINS, COMBO, IDLE } from './config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
-// 8th Wall gives each image its own scale. Dividing the camera-to-card offset by that
-// scale puts every card in one shared unit (1 = one card height), so distances compare.
-export function normalizePose(position, scale, camera) {
-  return {
-    x: camera.x + (position.x - camera.x) / scale,
-    y: camera.y + (position.y - camera.y) / scale,
-    z: camera.z + (position.z - camera.z) / scale,
-  };
-}
-
 export class CardLogic {
   constructor() { this.cards = {}; this.near = {}; }
 
@@ -47,8 +37,8 @@ export function caption(state, lastActive) {
   const on = Object.keys(state.active).filter((id) => state.active[id]);
   if (!state.mito) {
     return Object.values(state.present).some(Boolean)
-      ? { title: 'Now add the mitochondrion', lines: ['Bring the blue card into view'] }
-      : { title: 'Find the mitochondrion card', lines: ['Point the camera at the blue card', 'Move in close'] };
+      ? { title: 'Now add the mitochondrion', lines: ['Lay it code side up'] }
+      : { title: 'Find the mitochondrion card', lines: ['Point the camera at the big square code', 'It is on the matte side of the card'] };
   }
   if (state.combo && lastActive !== 'carnitine') return COMBO;
   if (on.length) return VITAMINS[on.includes(lastActive) ? lastActive : on[0]];

@@ -1,8 +1,8 @@
 import { Stage, THREE } from './stage.js';
-import { CardLogic, normalizePose, caption } from './logic.js';
+import { CardLogic, caption } from './logic.js';
 import { hookCamera, initBooth, shouldAutoStart } from './booth.js';
 import { CodeReader } from './codes.js';
-import { ENGINE_URL, IDLE, VITAMINS } from './config.js';
+import { IDLE, VITAMINS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = Object.keys(VITAMINS);
@@ -56,25 +56,13 @@ function enter(next) {
 }
 
 function fail(message) {
-  $('camera').style.display = '';
   document.body.dataset.mode = 'start';
   $('error').textContent = message; $('error').hidden = false; $('error').scrollIntoView({ block: 'center' });
   $('start').disabled = false; $('start').textContent = 'Start camera';
 }
 
-/* ---------- Camera mode (8th Wall) ---------- */
-function loadEngine() {
-  if (window.XR8) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), 45000);
-    window.addEventListener('xrloaded', () => { clearTimeout(timer); resolve(); }, { once: true });
-    const s = document.createElement('script');
-    s.src = ENGINE_URL; s.async = true; s.crossOrigin = 'anonymous';
-    s.setAttribute('data-preload-chunks', 'slam');
-    s.onerror = () => { clearTimeout(timer); s.remove(); reject(new Error('network')); };
-    document.head.append(s);
-  });
-}
+/* ---------- Camera mode ---------- */
+const LONG_SIDE_FOV = 64; // degrees. Typical for a phone or tablet back camera at 1x.
 
 async function startCamera() {
   $('error').hidden = true; $('start').disabled = true; $('start').textContent = 'Loading…';
@@ -82,74 +70,54 @@ async function startCamera() {
     fail('The camera needs a secure (https) link. If you opened this inside another app, open it in Safari or Chrome.'); return;
   }
   if (!hooked) { hookCamera(); hooked = true; }
-  try { await loadEngine(); } catch { fail('The AR engine did not load. Check your connection and try again.'); return; }
+  const video = $('video');
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      audio: false, video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+    });
+    await video.play();
+  } catch (e) {
+    console.error(e);
+    fail(e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then reload.'
+      : 'The camera did not start. Close other apps that use it and try again, or explore without cards.');
+    return;
+  }
 
-  const targets = await Promise.all(CARDS.map(async (id) => (await fetch(`image-targets/${id}.json`)).json()));
-  const { XR8 } = window;
-  window.THREE = { ...THREE }; // the engine's three.js module looks for this
-  XR8.XrController.configure({ disableWorldTracking: true, imageTargetData: targets });
+  const canvas = $('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
+  const reader = new CodeReader(), tracked = {}, steady = {};
+  stage = new Stage(scene); enter('camera');
 
-  let camera, last = performance.now();
-  const source = {}; // which side of each card is being tracked: 'art' (8th Wall) or 'code'
-  const seen = ({ detail }) => {
-    source[detail.name] = 'art';
-    const p = normalizePose(detail.position, detail.scale, camera.position);
-    const { x, y, z, w } = detail.rotation;
-    poses[detail.name] = { position: new THREE.Vector3(p.x, p.y, p.z), quaternion: new THREE.Quaternion(x, y, z, w) };
-    logic.see(detail.name, p, performance.now());
+  let size = '';
+  const fit = () => { // the video fills the screen, so match the 3D camera to the part of it that shows
+    const w = innerWidth, h = innerHeight, vw = video.videoWidth, vh = video.videoHeight, key = [w, h, vw, vh].join();
+    if (key === size || !vw) return;
+    size = key;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    const focal = Math.max(vw, vh) / 2 / Math.tan(THREE.MathUtils.degToRad(LONG_SIDE_FOV / 2)) * Math.max(w / vw, h / vh);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(h / 2 / focal)); camera.aspect = w / h;
+    camera.updateProjectionMatrix();
   };
-  let reader = null, video = null;
-  const readCodes = (now) => {
-    if (!video || !window.AR) return;
-    reader ||= new CodeReader();
-    const found = reader.read(video, canvas, camera.projectionMatrix.elements, now);
-    if (!found) return;
-    camera.updateMatrixWorld();
-    for (const id of CARDS) {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) video.play().catch(() => {}); });
+
+  let last = performance.now();
+  renderer.setAnimationLoop(() => {
+    const now = performance.now(); fit();
+    const found = reader.read(video, { width: innerWidth, height: innerHeight }, camera.projectionMatrix.elements, now);
+    if (found) for (const id of CARDS) {
       const f = found[id];
       if (f) {
-        const m = new THREE.Matrix4().makeBasis(...[f.x, f.y, f.z].map((v) => new THREE.Vector3(...v))).setPosition(...f.position).premultiply(camera.matrixWorld);
-        const position = new THREE.Vector3(), quaternion = new THREE.Quaternion();
-        m.decompose(position, quaternion, new THREE.Vector3());
-        poses[id] = { position, quaternion }; source[id] = 'code';
-        logic.see(id, position, now);
-      } else if (source[id] === 'code') logic.lose(id, now);
+        const m = new THREE.Matrix4().makeBasis(...[f.x, f.y, f.z].map((v) => new THREE.Vector3(...v)));
+        poses[id] = { position: new THREE.Vector3(...f.position), quaternion: new THREE.Quaternion().setFromRotationMatrix(m) };
+        // Average out measuring noise before comparing distances. It matters most far away.
+        steady[id] = tracked[id] ? steady[id].lerp(poses[id].position, 0.2) : poses[id].position.clone();
+        logic.see(id, steady[id], now); tracked[id] = true;
+      } else if (tracked[id]) { logic.lose(id, now); tracked[id] = false; }
     }
-  };
-  const canvas = $('camera');
-  const fit = () => { canvas.width = innerWidth * Math.min(devicePixelRatio, 2); canvas.height = innerHeight * Math.min(devicePixelRatio, 2); };
-  fit(); addEventListener('resize', fit);
-
-  XR8.addCameraPipelineModules([
-    XR8.GlTextureRenderer.pipelineModule(),
-    XR8.Threejs.pipelineModule(),
-    XR8.XrController.pipelineModule(),
-    {
-      name: 'mitochondria',
-      onStart: () => {
-        const xr = XR8.Threejs.xrScene(); camera = xr.camera;
-        camera.position.set(0, 2, 2);
-        XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion });
-        stage = new Stage(xr.scene); enter('camera');
-      },
-      onUpdate: () => {
-        if (!stage) return;
-        const now = performance.now(); readCodes(now); tick((now - last) / 1000); last = now;
-      },
-      onCameraStatusChange: ({ status, video: v }) => {
-        if (v) video = v;
-        if (status === 'failed') fail('Camera access was blocked. Allow the camera for this site in your browser settings, then reload.');
-      },
-      onException: (e) => { console.error(e); if (!stage) fail('AR could not start on this device. Try "Explore without cards" instead.'); },
-      listeners: [
-        { event: 'reality.imagefound', process: seen },
-        { event: 'reality.imageupdated', process: seen },
-        { event: 'reality.imagelost', process: ({ detail }) => { if (source[detail.name] === 'art') logic.lose(detail.name, performance.now()); } },
-      ],
-    },
-  ]);
-  canvas.style.display = 'block'; // the engine measures the canvas when it starts
-  XR8.run({ canvas, allowedDevices: XR8.XrConfig.device().ANY });
+    tick((now - last) / 1000); last = now;
+    renderer.render(scene, camera);
+  });
 }
 
 /* ---------- Explore without cards ---------- */

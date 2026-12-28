@@ -1,9 +1,8 @@
 // Reads the square codes on the backs of the cards, anywhere in the camera view.
-// This runs alongside 8th Wall, which tracks the artwork on the fronts.
 export const CODE_IDS = { 1: 'mito', 2: 'nad', 3: 'coq10', 4: 'carnitine' };
 // Where the code sits on the back of a card, in card heights from the card's center. Must match the printed art.
 export const CODE = { size: 0.6, x: 0, y: 0.075 };
-const LONGEST_SIDE = 960, EVERY_MS = 90;
+const LONGEST_SIDE = 1280, EVERY_MS = 60;
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a) => Math.hypot(...a);

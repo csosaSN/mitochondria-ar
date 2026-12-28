@@ -149,10 +149,12 @@ export class Stage {
     const t = (this.time += dt);
     const go = (v, target, speed) => THREE.MathUtils.clamp(v + Math.sign(target - v) * Math.min(Math.abs(target - v), speed * dt), 0, 1);
     const k = 1 - Math.exp(-dt * 14);
+    // Hold still cards steady, but keep up with ones that move.
+    const ease1 = (moved) => 1 - Math.exp(-dt * THREE.MathUtils.clamp(3 + moved * 150, 3, 20));
     const follow = (s, pose, visible) => {
       if (!pose) return;
       if (!s.set || !visible) { s.p.copy(pose.position); s.q.copy(pose.quaternion); s.set = true; }
-      else { s.p.lerp(pose.position, k); s.q.slerp(quat.copy(pose.quaternion), k); }
+      else { const r = ease1(s.p.distanceTo(pose.position)), t2 = ease1(s.q.angleTo(pose.quaternion) * 0.25); s.p.lerp(pose.position, r); s.q.slerp(quat.copy(pose.quaternion), t2); }
     };
 
     follow(this.pose, poses.mito, this.mito.visible);

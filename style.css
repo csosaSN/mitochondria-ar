@@ -11,7 +11,9 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: #fff; color: var(--navy); font: 16px/1.45 var(--mono); }
 body:not([data-mode=start]) { height: 100%; overflow: hidden; color: #fff; position: fixed; inset: 0; }
 #demo { background: radial-gradient(circle at 50% 28%, #6aa8c3, var(--deep) 55%, var(--navy)); }
-canvas { touch-action: none; position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+#camera, #demo { touch-action: none; position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+#camera { background: #000; }
+#video, #scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-mode=camera] #camera, [data-mode=demo] #demo { display: block; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 button:focus-visible, a:focus-visible, ul:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
@@ -50,13 +52,12 @@ h1 { font: 900 clamp(28px, 9.7vw, 104px)/.92 var(--sans); letter-spacing: -.025e
 .cards ul { list-style: none; padding: 4px 20px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 20px; }
 .cards li { flex: 1 0 250px; scroll-snap-align: start; background: var(--off); border-radius: 4px; padding: 16px 16px 24px; }
 .tag { display: inline-block; border: 1px solid var(--navy); border-radius: 20px; padding: 4px 13px; font-size: 13px; text-transform: uppercase; }
-.cards img { display: block; width: 62%; height: auto; margin: 26px auto; border-radius: 6px; box-shadow: 0 16px 26px -12px #2e426380; }
+.cards img { display: block; width: 78%; height: auto; margin: 22px auto; border-radius: 6px; box-shadow: 0 16px 26px -12px #2e426380; }
 h3 { font: 600 24px/1.1 var(--sans); letter-spacing: -.02em; margin-bottom: 8px; } .cards li p { font-size: 15px; }
 .get { text-align: center; margin-top: 36px; }
 .foot { background: var(--deep); color: #fff; border-radius: 40px 40px 0 0; padding: 56px 20px calc(36px + env(safe-area-inset-bottom)); text-align: center; }
 .foot-line { font: 400 clamp(38px, 9vw, 64px)/1.05 var(--serif); letter-spacing: -.02em; margin-bottom: 28px; }
 .fda { border: 1px solid #ffffff80; border-radius: 4px; padding: 14px 16px; margin: 44px auto 0; max-width: 640px; font-size: 14px; }
-.credit { margin: 20px auto 0; max-width: 640px; font-size: 12px; }
 @media (min-width: 900px) { .hero { min-height: min(calc(100svh - 96px), 860px); } .how { padding: 110px 20px; } }
 @media (prefers-reduced-motion: reduce) { .strip div { animation: none; } }
 

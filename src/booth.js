@@ -50,7 +50,7 @@ async function listCameras(current) {
   return cams;
 }
 
-// Wraps the camera request the AR engine makes, so the saved lens and zoom are applied to it.
+// Wraps the camera request, so the saved lens and zoom are applied to it.
 export function hookCamera() {
   const md = navigator.mediaDevices, original = md.getUserMedia.bind(md);
   md.getUserMedia = async (constraints) => {

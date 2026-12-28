@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="start">
-<canvas id="camera"></canvas>
+<div id="camera"><video id="video" playsinline muted></video><canvas id="scene"></canvas></div>
 <canvas id="demo"></canvas>
 
 <div id="intro">
@@ -28,20 +28,20 @@
     </section>
     <section class="how">
       <h2>Two cards.<br>One reaction.</h2>
-      <p class="lede">Every cell runs on energy made in its mitochondria. Slide a nutrient card next to the mitochondrion to see the part it plays.</p>
+      <p class="lede">Every cell runs on energy made in its mitochondria. Turn the cards code side up, then slide a nutrient next to the mitochondrion to see the part it plays.</p>
       <ol class="steps">
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="5" width="22" height="38" rx="4"/><circle cx="24" cy="23" r="6"/><path d="M21 38h6"/></svg>Start your camera</li>
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="6" width="26" height="36" rx="3"/><rect x="18" y="13" width="12" height="22" rx="6"/><path d="M18 21h7M30 27h-7"/></svg>Find the blue card</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="6" width="26" height="36" rx="3"/><rect x="18" y="13" width="12" height="22" rx="6"/><path d="M18 21h7M30 27h-7"/></svg>Lay the first card code side up</li>
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="11" width="17" height="25" rx="3"/><rect x="27" y="11" width="17" height="25" rx="3"/><path d="M36 42H14m5-4-5 4 5 4"/></svg>Slide in a nutrient</li>
       </ol>
     </section>
     <section class="cards">
       <p class="label">The cards</p>
       <ul tabindex="0" aria-label="The cards">
-        <li><span class="tag">Start here</span><img src="cards/mito.jpg" alt="Mitochondrion card" width="600" height="800" loading="lazy"><h3>Mitochondrion</h3><p>Turns food and oxygen into ATP, the energy your cells spend.</p></li>
-        <li><span class="tag">Electron carrier</span><img src="cards/nad.jpg" alt="NAD+ card" width="600" height="800" loading="lazy"><h3>NAD+</h3><p>Carries electrons to the inner membrane.</p></li>
-        <li><span class="tag">Membrane shuttle</span><img src="cards/coq10.jpg" alt="CoQ10 card" width="600" height="800" loading="lazy"><h3>CoQ10</h3><p>Passes electrons along inside the membrane.</p></li>
-        <li><span class="tag">Fuel carrier</span><img src="cards/carnitine.jpg" alt="L-Carnitine card" width="600" height="800" loading="lazy"><h3>L-Carnitine</h3><p>Helps carry fatty acids in as fuel.</p></li>
+        <li><span class="tag">Start here</span><img src="cards/front-mito.jpg" alt="Mitochondrion card" width="600" height="800" loading="lazy"><h3>Mitochondrion</h3><p>Turns food and oxygen into ATP, the energy your cells spend.</p></li>
+        <li><span class="tag">Electron carrier</span><img src="cards/front-nad.jpg" alt="NAD+ card" width="600" height="800" loading="lazy"><h3>NAD+</h3><p>Carries electrons to the inner membrane.</p></li>
+        <li><span class="tag">Membrane shuttle</span><img src="cards/front-coq10.jpg" alt="CoQ10 card" width="600" height="800" loading="lazy"><h3>CoQ10</h3><p>Passes electrons along inside the membrane.</p></li>
+        <li><span class="tag">Fuel carrier</span><img src="cards/front-carnitine.jpg" alt="L-Carnitine card" width="600" height="800" loading="lazy"><h3>L-Carnitine</h3><p>Helps carry fatty acids in as fuel.</p></li>
       </ul>
       <p class="get"><a class="pill navy arrow" href="cards/print-sheet.pdf">Print the cards</a></p>
     </section>
@@ -50,7 +50,6 @@
     <p class="foot-line">Good health starts small.</p>
     <a class="pill light arrow" href="https://www.sourcenaturals.com/">Visit Source Naturals</a>
     <p class="fda">These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</p>
-    <p class="credit">Image tracking by the <a href="https://8thwall.org">8th Wall</a> engine, © 2026 Niantic Spatial, Inc., used under the <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, which includes its disclaimer of warranties.</p>
   </div>
 </div>
 

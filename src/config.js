@@ -1,7 +1,5 @@
 // The panel shows each title with its short lines scrolling slowly underneath.
 // Everything you are likely to change lives here: wording, colors and distances.
-export const ENGINE_URL = 'https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js';
-
 // Distances are in card heights, so they hold at any print size,
 // as long as all cards are printed at the same size.
 export const NEAR = 1.45;      // closer than this: the reaction starts
